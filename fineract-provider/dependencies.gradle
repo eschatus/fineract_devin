@@ -167,6 +167,8 @@ dependencies {
     }
     implementation ('software.amazon.awssdk:auth') {
     }
+    implementation ('software.amazon.awssdk:sqs') {
+    }
 
     implementation ('org.mnode.ical4j:ical4j') {
         exclude group: 'commons-logging'
