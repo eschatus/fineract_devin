@@ -89,4 +89,39 @@
             <column name="JOB_INSTANCE_ID"/>
         </createIndex>
     </changeSet>
+
+    <changeSet author="fineract" id="1" runInTransaction="false" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="BATCH_STEP_EXECUTION" columnNames="JOB_EXECUTION_ID, STEP_NAME, START_TIME"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="IDX_BATCH_STEP_EXECUTION_STEP_NAME_JOB_EXECUTION_ID" tableName="BATCH_STEP_EXECUTION">
+            <column name="JOB_EXECUTION_ID"/>
+            <column name="STEP_NAME"/>
+            <column name="START_TIME"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="fineract" id="2" runInTransaction="false" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="BATCH_JOB_EXECUTION" columnNames="JOB_EXECUTION_ID"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="IDX_BATCH_JOB_EXECUTION_JOB_EXECUTION_ID" tableName="BATCH_JOB_EXECUTION">
+            <column name="JOB_EXECUTION_ID"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="fineract" id="3" runInTransaction="false" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="BATCH_JOB_EXECUTION" columnNames="JOB_INSTANCE_ID"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="IDX_BATCH_JOB_EXECUTION_JOB_INSTANCE_ID" tableName="BATCH_JOB_EXECUTION">
+            <column name="JOB_INSTANCE_ID"/>
+        </createIndex>
+    </changeSet>
 </databaseChangeLog>

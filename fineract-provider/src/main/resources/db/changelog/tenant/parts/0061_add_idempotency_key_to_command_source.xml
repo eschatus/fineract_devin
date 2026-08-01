@@ -51,6 +51,12 @@
                               tableName="m_portfolio_command_source"/>
     </changeSet>
 
+    <changeSet author="fineract" id="3" context="oracle">
+        <addNotNullConstraint columnName="idempotency_key"
+                              constraintName="mpcs_idempotency_key_nn"
+                              tableName="m_portfolio_command_source"/>
+    </changeSet>
+
     <changeSet author="fineract" id="4" context="mysql">
         <sql>
             ALTER TABLE m_portfolio_command_source MODIFY idempotency_key VARCHAR(50) not NULL

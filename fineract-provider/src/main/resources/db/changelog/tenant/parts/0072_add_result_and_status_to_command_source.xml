@@ -38,6 +38,19 @@
         newColumnName="status"/>
    </changeSet>
 
+   <changeSet id="1" author="fineract" context="oracle">
+    <preConditions onFail="MARK_RAN">
+        <columnExists
+            tableName="m_portfolio_command_source"
+            columnName="processing_result_enum"/>
+    </preConditions>
+
+    <renameColumn
+        tableName="m_portfolio_command_source"
+        oldColumnName="processing_result_enum"
+        newColumnName="status"/>
+   </changeSet>
+
    <changeSet id="2" author="fineract" context="mysql">
     <preConditions onFail="MARK_RAN">
         <columnExists
@@ -63,6 +76,20 @@
 
     <addColumn tableName="m_portfolio_command_source">
         <column name="result" type="TEXT"/>
+    </addColumn>
+   </changeSet>
+
+   <changeSet id="3" author="fineract" context="oracle">
+    <preConditions onFail="MARK_RAN">
+        <not>
+            <columnExists
+                tableName="m_portfolio_command_source"
+                columnName="result"/>
+        </not>
+    </preConditions>
+
+    <addColumn tableName="m_portfolio_command_source">
+        <column name="result" type="CLOB"/>
     </addColumn>
    </changeSet>
 

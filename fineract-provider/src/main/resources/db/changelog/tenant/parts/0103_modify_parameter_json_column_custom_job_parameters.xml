@@ -22,10 +22,19 @@
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">
-    <changeSet id="1" author="fineract">
+    <changeSet id="1" author="fineract" context="mysql,postgresql">
         <modifyDataType columnName="parameter_json"
                         newDataType="json"
                         tableName="batch_custom_job_parameters"/>
+    </changeSet>
+    <!--
+        Oracle has no native JSON storage type before 21c; the column stays a CLOB
+        and JSON validity is enforced with an IS JSON check constraint instead.
+    -->
+    <changeSet id="1" author="fineract" context="oracle">
+        <sql>
+            ALTER TABLE batch_custom_job_parameters ADD CONSTRAINT bcjp_parameter_json_is_json CHECK (parameter_json IS JSON)
+        </sql>
     </changeSet>
     <changeSet author="fineract" id="1-postgresql" context="postgresql">
         <sql>
@@ -37,6 +46,12 @@
         <sql>
             UPDATE batch_custom_job_parameters SET parameter_json = JSON_ARRAY(JSON_OBJECT('parameterName','LoanIds','parameterValue',parameter_json)) WHERE id IN (SELECT DISTINCT cjp.id FROM (SELECT * FROM batch_custom_job_parameters) cjp WHERE JSON_TYPE(cjp.parameter_json) = 'ARRAY' AND JSON_TYPE(JSON_EXTRACT(cjp.parameter_json, '$[0]')) = 'INTEGER');
             UPDATE batch_custom_job_parameters SET parameter_json = JSON_ARRAY(JSON_OBJECT('parameterName','BusinessDate','parameterValue',parameter_json)) WHERE id IN (SELECT DISTINCT cjp.id FROM (SELECT * FROM batch_custom_job_parameters) cjp WHERE JSON_TYPE(cjp.parameter_json) != 'ARRAY');
+        </sql>
+    </changeSet>
+    <changeSet author="fineract" id="3-oracle" context="oracle">
+        <sql>
+            UPDATE batch_custom_job_parameters SET parameter_json = JSON_ARRAY(JSON_OBJECT(KEY 'parameterName' VALUE 'LoanIds', KEY 'parameterValue' VALUE parameter_json FORMAT JSON RETURNING CLOB) FORMAT JSON RETURNING CLOB) WHERE SUBSTR(TRIM(TO_CHAR(SUBSTR(parameter_json, 1, 100))), 1, 1) = '[' AND JSON_VALUE(parameter_json, '$[0]' RETURNING NUMBER NULL ON ERROR) IS NOT NULL;
+            UPDATE batch_custom_job_parameters SET parameter_json = JSON_ARRAY(JSON_OBJECT(KEY 'parameterName' VALUE 'BusinessDate', KEY 'parameterValue' VALUE parameter_json FORMAT JSON RETURNING CLOB) FORMAT JSON RETURNING CLOB) WHERE SUBSTR(TRIM(TO_CHAR(SUBSTR(parameter_json, 1, 100))), 1, 1) &lt;&gt; '[';
         </sql>
     </changeSet>
     <changeSet author="fineract" id="4">

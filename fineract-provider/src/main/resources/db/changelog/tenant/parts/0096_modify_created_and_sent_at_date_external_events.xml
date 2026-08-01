@@ -37,5 +37,10 @@
                         newDataType="timestamp(6) NULL"
                         tableName="m_external_event"/>
     </changeSet>
+    <changeSet author="fineract" id="2-oracle" context="oracle">
+        <modifyDataType columnName="sent_at"
+                        newDataType="timestamp(6)"
+                        tableName="m_external_event"/>
+    </changeSet>
 
 </databaseChangeLog>

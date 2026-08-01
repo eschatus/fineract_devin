@@ -35,4 +35,10 @@
         </addColumn>
     </changeSet>
 
+    <changeSet id="3" author="fineract" context="oracle">
+        <addColumn tableName="m_portfolio_command_source">
+            <column name="result_status_code" type="int"></column>
+        </addColumn>
+    </changeSet>
+
 </databaseChangeLog>

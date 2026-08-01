@@ -22,9 +22,22 @@
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">
-    <changeSet id="1" author="fineract">
+    <changeSet id="1" author="fineract" context="mysql,postgresql">
         <modifyDataType columnName="parameter_value"
                         newDataType="text"
                         tableName="job_parameters"/>
+    </changeSet>
+    <!--
+        Oracle cannot convert a NUMBER column to CLOB in place (ORA-22858 / ORA-01439),
+        so the column is rebuilt.
+    -->
+    <changeSet id="1" author="fineract" context="oracle">
+        <sql>
+            ALTER TABLE job_parameters ADD parameter_value_clob CLOB;
+            UPDATE job_parameters SET parameter_value_clob = TO_CHAR(parameter_value);
+            ALTER TABLE job_parameters DROP COLUMN parameter_value;
+            ALTER TABLE job_parameters RENAME COLUMN parameter_value_clob TO parameter_value;
+            ALTER TABLE job_parameters MODIFY parameter_value NOT NULL;
+        </sql>
     </changeSet>
 </databaseChangeLog>
