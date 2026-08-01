@@ -22,6 +22,7 @@ public enum DatabaseType {
 
     MYSQL, //
     POSTGRESQL, //
+    ORACLE, //
     ;
 
     public boolean isMySql() {
@@ -30,5 +31,9 @@ public enum DatabaseType {
 
     public boolean isPostgres() {
         return this == POSTGRESQL;
+    }
+
+    public boolean isOracle() {
+        return this == ORACLE;
     }
 }

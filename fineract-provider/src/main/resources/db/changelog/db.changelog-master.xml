@@ -24,7 +24,10 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">
     <property name="current_date" value="CURDATE()" context="mysql"/>
     <property name="current_date" value="CURRENT_DATE" context="postgresql"/>
+    <property name="current_date" value="CURRENT_DATE" context="oracle"/>
+    <property name="current_datetime" value="SYSTIMESTAMP" context="oracle"/>
     <property name="current_datetime" value="NOW()"/>
+    <property name="uuid" value="sys_guid()" context="oracle"/>
     <property name="uuid" value="uuid()" context="mysql"/>
     <property name="uuid" value="uuid_generate_v4()" context="postgresql"/>
     <include file="tenant-store/initial-switch-changelog-tenant-store.xml" relativeToChangelogFile="true" context="tenant_store_db AND initial_switch"/>
