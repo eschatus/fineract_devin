@@ -87,6 +87,23 @@
             </column>
         </addColumn>
     </changeSet>
+    <changeSet id="1776424461773-1-oracle" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="m_wc_loan_transaction_relation" columnName="created_on_utc"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="m_wc_loan_transaction_relation">
+            <column name="created_on_utc"
+                    type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_on_utc"
+                    type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
     <changeSet id="1776424466408-1" author="fineract" context="mysql">
         <preConditions onFail="MARK_RAN">
             <not>

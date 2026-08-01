@@ -84,6 +84,22 @@
             </column>
         </addColumn>
     </changeSet>
+    <changeSet author="fineract" id="wcl-0049-4-oracle" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="m_wc_loan_breach_reset_history"/>
+            <not>
+                <columnExists tableName="m_wc_loan_breach_reset_history" columnName="created_on_utc"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="m_wc_loan_breach_reset_history">
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
 
     <changeSet author="fineract" id="wcl-0049-5">
         <preConditions onFail="MARK_RAN">

@@ -112,6 +112,18 @@
         <addNotNullConstraint tableName="m_wc_loan_charge" columnName="last_modified_on_utc"
                               columnDataType="TIMESTAMP WITH TIME ZONE"/>
     </changeSet>
-
+    <changeSet author="fineract" id="1779376044624-1-oracle" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="m_wc_loan_charge" columnName="created_on_utc"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="m_wc_loan_charge">
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+        <addNotNullConstraint tableName="m_wc_loan_charge" columnName="created_on_utc"/>
+        <addNotNullConstraint tableName="m_wc_loan_charge" columnName="last_modified_on_utc"/>
+    </changeSet>
 
 </databaseChangeLog>
