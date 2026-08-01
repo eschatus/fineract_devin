@@ -34,6 +34,12 @@
             <column name="checked_on_date_utc" type="TIMESTAMP WITH TIME ZONE"/>
         </addColumn>
     </changeSet>
+    <changeSet author="fineract" id="portfolio_command_source-1" context="oracle">
+        <addColumn tableName="m_portfolio_command_source">
+            <column name="made_on_date_utc" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="checked_on_date_utc" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
     <changeSet id="portfolio_command_source-2" author="fineract">
         <dropNotNullConstraint tableName="m_portfolio_command_source" columnName="made_on_date" columnDataType="datetime"/>
     </changeSet>
@@ -48,5 +54,11 @@
             <sqlCheck expectedResult="0">select count(*) from m_portfolio_command_source</sqlCheck>
         </preConditions>
         <addNotNullConstraint tableName="m_portfolio_command_source" columnName="made_on_date_utc" columnDataType="TIMESTAMP WITH TIME ZONE"/>
+    </changeSet>
+    <changeSet id="portfolio_command_source-3" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from m_portfolio_command_source</sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="m_portfolio_command_source" columnName="made_on_date_utc"/>
     </changeSet>
 </databaseChangeLog>

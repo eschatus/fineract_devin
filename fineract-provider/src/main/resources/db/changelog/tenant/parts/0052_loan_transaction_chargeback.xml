@@ -84,6 +84,37 @@
             </column>
         </createTable>
     </changeSet>
+    <changeSet author="fineract" id="1" context="oracle">
+        <createTable tableName="m_loan_transaction_relation">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="from_loan_transaction_id" type="BIGINT">
+                <constraints nullable="false" />
+            </column>
+            <column name="to_loan_transaction_id" type="BIGINT">
+                <constraints nullable="false" />
+            </column>
+            <column name="relation_type_enum" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="BIGINT">
+                <constraints nullable="false" />
+            </column>
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false" />
+            </column>
+            <column name="version" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="BIGINT">
+                <constraints nullable="false" />
+            </column>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+    </changeSet>
     <changeSet author="fineract" id="2">
         <addForeignKeyConstraint baseColumnNames="from_loan_transaction_id" baseTableName="m_loan_transaction_relation"
                                  constraintName="FK_m_loan_transaction_from_relation" deferrable="false"
@@ -103,7 +134,9 @@
             <column name="can_maker_checker" valueBoolean="false"/>
         </insert>
     </changeSet>
-    <changeSet author="fineract" id="4">
+    <!-- Oracle has no boolean literal, so the computed default "false" and the valueNumeric="true"
+         below are only valid on mysql/postgresql; the oracle twins below use 0/1 instead. -->
+    <changeSet author="fineract" id="4" context="mysql,postgresql">
         <addColumn tableName="m_payment_type">
             <column name="code_name" type="VARCHAR(100)"/>
         </addColumn>
@@ -113,7 +146,17 @@
             </column>
         </addColumn>
     </changeSet>
-    <changeSet author="fineract" id="5">
+    <changeSet author="fineract" id="4" context="oracle">
+        <addColumn tableName="m_payment_type">
+            <column name="code_name" type="VARCHAR(100)"/>
+        </addColumn>
+        <addColumn tableName="m_payment_type">
+            <column name="is_system_defined" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet author="fineract" id="5" context="mysql,postgresql">
         <insert tableName="m_payment_type">
             <column name="value" value="Repayment Adjustment Chargeback"/>
             <column name="description" value="Repayment Adjustment Chargeback"/>
@@ -121,6 +164,24 @@
             <column name="order_position" valueNumeric="1"/>
             <column name="code_name" value="REPAYMENT_ADJUSTMENT_CHARGEBACK"/>
             <column name="is_system_defined" valueNumeric="true"/>
+        </insert>
+        <insert tableName="m_payment_type">
+            <column name="value" value="Repayment Adjustment Refund"/>
+            <column name="description" value="Repayment Adjustment Refund"/>
+            <column name="is_cash_payment" valueBoolean="false"/>
+            <column name="order_position" valueNumeric="1"/>
+            <column name="code_name" value="REPAYMENT_ADJUSTMENT_REFUND"/>
+            <column name="is_system_defined" valueBoolean="true"/>
+        </insert>
+    </changeSet>
+    <changeSet author="fineract" id="5" context="oracle">
+        <insert tableName="m_payment_type">
+            <column name="value" value="Repayment Adjustment Chargeback"/>
+            <column name="description" value="Repayment Adjustment Chargeback"/>
+            <column name="is_cash_payment" valueBoolean="false"/>
+            <column name="order_position" valueNumeric="1"/>
+            <column name="code_name" value="REPAYMENT_ADJUSTMENT_CHARGEBACK"/>
+            <column name="is_system_defined" valueBoolean="true"/>
         </insert>
         <insert tableName="m_payment_type">
             <column name="value" value="Repayment Adjustment Refund"/>

@@ -40,6 +40,13 @@
             </column>
         </addColumn>
     </changeSet>
+    <changeSet author="fineract" id="2-oracle" context="oracle">
+        <addColumn tableName="m_external_event">
+            <column name="data" type="BLOB">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
     <changeSet author="fineract" id="3">
         <dropColumn tableName="m_external_event" columnName="idempotency_key"/>
         <addColumn tableName="m_external_event">

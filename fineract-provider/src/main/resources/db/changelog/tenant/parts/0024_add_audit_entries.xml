@@ -41,6 +41,15 @@
         <addNotNullConstraint tableName="m_client" columnName="last_modified_on_utc" columnDataType="TIMESTAMP WITH TIME ZONE"/>
         <addNotNullConstraint tableName="m_client" columnName="last_modified_by" columnDataType="BIGINT"/>
     </changeSet>
+    <changeSet id="client-4" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from m_client</sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="m_client" columnName="created_on_utc"/>
+        <addNotNullConstraint tableName="m_client" columnName="created_by"/>
+        <addNotNullConstraint tableName="m_client" columnName="last_modified_on_utc"/>
+        <addNotNullConstraint tableName="m_client" columnName="last_modified_by"/>
+    </changeSet>
     <!--Loan-->
     <changeSet id="loan-7" author="fineract" context="mysql">
         <preConditions onFail="MARK_RAN">
@@ -59,6 +68,15 @@
         <addNotNullConstraint tableName="m_loan" columnName="created_by" columnDataType="BIGINT"/>
         <addNotNullConstraint tableName="m_loan" columnName="last_modified_on_utc" columnDataType="TIMESTAMP WITH TIME ZONE"/>
         <addNotNullConstraint tableName="m_loan" columnName="last_modified_by" columnDataType="BIGINT"/>
+    </changeSet>
+    <changeSet id="loan-7" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from m_loan</sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="m_loan" columnName="created_on_utc"/>
+        <addNotNullConstraint tableName="m_loan" columnName="created_by"/>
+        <addNotNullConstraint tableName="m_loan" columnName="last_modified_on_utc"/>
+        <addNotNullConstraint tableName="m_loan" columnName="last_modified_by"/>
     </changeSet>
     <!-- Loan transactions -->
     <changeSet id="loan-transaction-13" author="fineract" context="mysql">
@@ -79,6 +97,15 @@
         <addNotNullConstraint tableName="m_loan_transaction" columnName="last_modified_on_utc" columnDataType="TIMESTAMP WITH TIME ZONE"/>
         <addNotNullConstraint tableName="m_loan_transaction" columnName="last_modified_by" columnDataType="BIGINT"/>
     </changeSet>
+    <changeSet id="loan-transaction-13" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from m_loan_transaction</sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="m_loan_transaction" columnName="created_on_utc"/>
+        <addNotNullConstraint tableName="m_loan_transaction" columnName="created_by"/>
+        <addNotNullConstraint tableName="m_loan_transaction" columnName="last_modified_on_utc"/>
+        <addNotNullConstraint tableName="m_loan_transaction" columnName="last_modified_by"/>
+    </changeSet>
     <!-- Client transaction -->
     <changeSet author="fineract" id="client-transaction-1" context="mysql">
         <addColumn tableName="m_client_transaction">
@@ -89,6 +116,14 @@
         </addColumn>
     </changeSet>
     <changeSet author="fineract" id="client-transaction-1" context="postgresql">
+        <addColumn tableName="m_client_transaction">
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="created_by" type="BIGINT" valueComputed="appuser_id"/>
+            <column name="last_modified_by" type="BIGINT"/>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="fineract" id="client-transaction-1" context="oracle">
         <addColumn tableName="m_client_transaction">
             <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
             <column name="created_by" type="BIGINT" valueComputed="appuser_id"/>
@@ -137,6 +172,15 @@
         <addNotNullConstraint tableName="m_client_transaction" columnName="last_modified_on_utc" columnDataType="TIMESTAMP WITH TIME ZONE"/>
         <addNotNullConstraint tableName="m_client_transaction" columnName="last_modified_by" columnDataType="BIGINT"/>
     </changeSet>
+    <changeSet id="client-transaction-5" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from m_client_transaction</sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="m_client_transaction" columnName="created_on_utc"/>
+        <addNotNullConstraint tableName="m_client_transaction" columnName="created_by"/>
+        <addNotNullConstraint tableName="m_client_transaction" columnName="last_modified_on_utc"/>
+        <addNotNullConstraint tableName="m_client_transaction" columnName="last_modified_by"/>
+    </changeSet>
     <changeSet id="client-transaction-6" author="fineract">
         <dropNotNullConstraint tableName="m_client_transaction" columnName="created_date" columnDataType="datetime"/>
     </changeSet>
@@ -148,6 +192,12 @@
         </addColumn>
     </changeSet>
     <changeSet author="fineract" id="floating-rate-1" context="postgresql">
+        <addColumn tableName="m_floating_rates">
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="fineract" id="floating-rate-1" context="oracle">
         <addColumn tableName="m_floating_rates">
             <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
             <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
@@ -185,6 +235,15 @@
         <addNotNullConstraint tableName="m_floating_rates" columnName="last_modified_on_utc" columnDataType="TIMESTAMP WITH TIME ZONE"/>
         <addNotNullConstraint tableName="m_floating_rates" columnName="last_modified_by" columnDataType="BIGINT"/>
     </changeSet>
+    <changeSet id="floating-rate-4" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from m_client_transaction</sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="m_floating_rates" columnName="created_on_utc"/>
+        <addNotNullConstraint tableName="m_floating_rates" columnName="created_by"/>
+        <addNotNullConstraint tableName="m_floating_rates" columnName="last_modified_on_utc"/>
+        <addNotNullConstraint tableName="m_floating_rates" columnName="last_modified_by"/>
+    </changeSet>
     <changeSet id="floating-rate-5" author="fineract">
         <dropNotNullConstraint tableName="m_floating_rates" columnName="created_date" columnDataType="datetime"/>
         <dropNotNullConstraint tableName="m_floating_rates" columnName="lastmodified_date" columnDataType="datetime"/>
@@ -197,6 +256,12 @@
         </addColumn>
     </changeSet>
     <changeSet author="fineract" id="floating-rate-period-1" context="postgresql">
+        <addColumn tableName="m_floating_rates_periods">
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="fineract" id="floating-rate-period-1" context="oracle">
         <addColumn tableName="m_floating_rates_periods">
             <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
             <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
@@ -233,6 +298,15 @@
         <addNotNullConstraint tableName="m_floating_rates_periods" columnName="created_by" columnDataType="BIGINT"/>
         <addNotNullConstraint tableName="m_floating_rates_periods" columnName="last_modified_on_utc" columnDataType="TIMESTAMP WITH TIME ZONE"/>
         <addNotNullConstraint tableName="m_floating_rates_periods" columnName="last_modified_by" columnDataType="BIGINT"/>
+    </changeSet>
+    <changeSet id="floating-rate-period-4" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from m_floating_rates_periods</sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="m_floating_rates_periods" columnName="created_on_utc"/>
+        <addNotNullConstraint tableName="m_floating_rates_periods" columnName="created_by"/>
+        <addNotNullConstraint tableName="m_floating_rates_periods" columnName="last_modified_on_utc"/>
+        <addNotNullConstraint tableName="m_floating_rates_periods" columnName="last_modified_by"/>
     </changeSet>
     <changeSet id="floating-rate-period-5" author="fineract">
         <dropNotNullConstraint tableName="m_floating_rates_periods" columnName="created_date" columnDataType="datetime"/>

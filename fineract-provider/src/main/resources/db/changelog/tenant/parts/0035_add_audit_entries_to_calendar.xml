@@ -35,6 +35,13 @@
         </addColumn>
     </changeSet>
 
+    <changeSet author="fineract" id="calendar-1" context="oracle">
+        <addColumn tableName="m_calendar">
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
+
     <changeSet id="calendar-2" author="fineract">
         <dropNotNullConstraint tableName="m_calendar" columnName="created_date" columnDataType="datetime"/>
         <dropNotNullConstraint tableName="m_calendar" columnName="lastmodified_date" columnDataType="datetime"/>
@@ -66,6 +73,13 @@
         </preConditions>
         <addNotNullConstraint tableName="m_calendar" columnName="created_on_utc" columnDataType="TIMESTAMP WITH TIME ZONE"/>
         <addNotNullConstraint tableName="m_calendar" columnName="last_modified_on_utc" columnDataType="TIMESTAMP WITH TIME ZONE"/>
+    </changeSet>
+    <changeSet id="calendar-5" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from m_calendar</sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="m_calendar" columnName="created_on_utc"/>
+        <addNotNullConstraint tableName="m_calendar" columnName="last_modified_on_utc"/>
     </changeSet>
     <changeSet id="calendar-6" author="fineract">
         <preConditions onFail="MARK_RAN">

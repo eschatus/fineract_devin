@@ -28,4 +28,9 @@
     <changeSet author="fineract" id="1" context="mysql">
         <dropUniqueConstraint tableName="m_savings_account_transaction" constraintName="ref_no"/>
     </changeSet>
+    <!-- The unique constraint on ref_no is created unnamed, so Oracle assigns it a generated
+         SYS_Cnnnnn name; it can only be dropped by column list. -->
+    <changeSet author="fineract" id="1" context="oracle">
+        <sql>ALTER TABLE m_savings_account_transaction DROP UNIQUE (ref_no)</sql>
+    </changeSet>
 </databaseChangeLog>

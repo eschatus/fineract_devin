@@ -45,4 +45,11 @@
             </column>
         </addColumn>
     </changeSet>
+    <changeSet author="fineract" id="10" context="oracle">
+        <addColumn tableName="m_loan_account_locks">
+            <column name="lock_placed_on" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>
