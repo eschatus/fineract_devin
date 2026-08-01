@@ -28,6 +28,11 @@
                         newDataType="VARCHAR(50)"
                         tableName="m_external_asset_owner_transfer"/>
     </changeSet>
+    <changeSet author="fineract" id="1" context="oracle">
+        <modifyDataType columnName="purchase_price_ratio"
+                        newDataType="VARCHAR(50)"
+                        tableName="m_external_asset_owner_transfer"/>
+    </changeSet>
     <changeSet author="fineract" id="2" context="mysql">
         <modifyDataType columnName="purchase_price_ratio"
                         newDataType="VARCHAR(50)"

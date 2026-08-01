@@ -56,6 +56,22 @@
     </createTable>
   </changeSet>
 
+  <changeSet author="fineract" id="1" context="oracle">
+    <createTable tableName="m_external_asset_owner">
+      <column autoIncrement="true" name="id" type="BIGINT" remarks="Internal ID">
+        <constraints nullable="false" primaryKey="true"/>
+      </column>
+      <column name="external_id" type="varchar(100)" remarks="External id of asset owner">
+        <constraints nullable="false" unique="true"
+          uniqueConstraintName="UQ_external_asset_owner_external_id"/>
+      </column>
+      <column name="created_by" type="bigint" remarks=""/>
+      <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE" remarks=""/>
+      <column name="last_modified_by" type="bigint" remarks=""/>
+      <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE" remarks=""/>
+    </createTable>
+  </changeSet>
+
   <changeSet author="fineract" id="2">
     <addForeignKeyConstraint baseColumnNames="created_by" baseTableName="m_external_asset_owner"
       constraintName="FK_external_asset_owner_created_by" deferrable="false"
@@ -91,6 +107,25 @@
   </changeSet>
 
   <changeSet author="fineract" id="3" context="postgresql">
+    <createTable tableName="m_external_asset_owner_transfer">
+      <column autoIncrement="true" name="id" type="BIGINT" remarks="Internal ID">
+        <constraints nullable="false" primaryKey="true"/>
+      </column>
+      <column name="owner_id" type="BIGINT"/>
+      <column name="external_id" type="VARCHAR(100)"/>
+      <column name="status" type="VARCHAR(50)"/>
+      <column name="purchase_price_ratio" type="NUMERIC(19,6)"/>
+      <column name="settlement_date" type="DATE"/>
+      <column name="effective_date_from" type="DATE"/>
+      <column name="effective_date_to" type="DATe"/>
+      <column name="created_by" type="bigint" remarks=""/>
+      <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE" remarks=""/>
+      <column name="last_modified_by" type="bigint" remarks=""/>
+      <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE" remarks=""/>
+    </createTable>
+  </changeSet>
+
+  <changeSet author="fineract" id="3" context="oracle">
     <createTable tableName="m_external_asset_owner_transfer">
       <column autoIncrement="true" name="id" type="BIGINT" remarks="Internal ID">
         <constraints nullable="false" primaryKey="true"/>
@@ -172,6 +207,23 @@
   </changeSet>
 
   <changeSet author="fineract" id="5" context="postgresql">
+    <createTable tableName="m_external_asset_owner_transfer_loan_mapping">
+      <column autoIncrement="true" name="id" type="BIGINT" remarks="Internal ID">
+        <constraints nullable="false" primaryKey="true"/>
+      </column>
+      <column name="loan_id" type="bigint" remarks="Loan ID">
+        <constraints nullable="false"/>
+      </column>
+      <column name="owner_transfer_id" type="bigint" remarks="Owner">
+      </column>
+      <column name="created_by" type="bigint" remarks=""/>
+      <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE" remarks=""/>
+      <column name="last_modified_by" type="bigint" remarks=""/>
+      <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE" remarks=""/>
+    </createTable>
+  </changeSet>
+
+  <changeSet author="fineract" id="5" context="oracle">
     <createTable tableName="m_external_asset_owner_transfer_loan_mapping">
       <column autoIncrement="true" name="id" type="BIGINT" remarks="Internal ID">
         <constraints nullable="false" primaryKey="true"/>

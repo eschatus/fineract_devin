@@ -67,4 +67,52 @@
             create index concurrently IDX_e_asset_o_journal_entry_mapping_journal_entry_id on m_external_asset_owner_journal_entry_mapping(journal_entry_id);
         </sql>
     </changeSet>
+    <!-- Oracle has no CREATE INDEX CONCURRENTLY; plain CREATE INDEX (ONLINE would require Enterprise Edition) -->
+    <changeSet author="fineract" id="1" runInTransaction="false" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="m_external_asset_owner_transfer_loan_mapping" columnNames="owner_transfer_id"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="m_external_asset_owner_transfer_loan_mapping"
+                     indexName="IDX_e_asset_o_transfer_loan_mapping_owner_transfer_id">
+            <column name="owner_transfer_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="fineract" id="2" runInTransaction="false" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="m_external_asset_owner_transfer_journal_entry_mapping" columnNames="owner_transfer_id"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="m_external_asset_owner_transfer_journal_entry_mapping"
+                     indexName="IDX_e_asset_o_transfer_journal_entry_mapping_owner_transfer_id">
+            <column name="owner_transfer_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="fineract" id="3" runInTransaction="false" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="m_external_asset_owner_transfer_journal_entry_mapping" columnNames="journal_entry_id"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="m_external_asset_owner_transfer_journal_entry_mapping"
+                     indexName="IDX_e_asset_o_transfer_journal_entry_mapping_journal_entry_id">
+            <column name="journal_entry_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="fineract" id="4" runInTransaction="false" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists tableName="m_external_asset_owner_journal_entry_mapping" columnNames="journal_entry_id"/>
+            </not>
+        </preConditions>
+        <createIndex tableName="m_external_asset_owner_journal_entry_mapping"
+                     indexName="IDX_e_asset_o_journal_entry_mapping_journal_entry_id">
+            <column name="journal_entry_id"/>
+        </createIndex>
+    </changeSet>
 </databaseChangeLog>

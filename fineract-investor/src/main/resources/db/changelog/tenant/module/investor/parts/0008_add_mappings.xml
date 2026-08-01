@@ -59,6 +59,23 @@
         </createTable>
     </changeSet>
 
+    <changeSet author="fineract" id="1" context="oracle">
+        <createTable tableName="m_external_asset_owner_transfer_journal_entry_mapping">
+            <column autoIncrement="true" name="id" type="BIGINT" remarks="Internal ID">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="journal_entry_id" type="bigint" remarks="Journal entry ID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_transfer_id" type="bigint" remarks="Owner transfer">
+            </column>
+            <column name="created_by" type="bigint" remarks=""/>
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE" remarks=""/>
+            <column name="last_modified_by" type="bigint" remarks=""/>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE" remarks=""/>
+        </createTable>
+    </changeSet>
+
     <changeSet author="fineract" id="2">
         <addForeignKeyConstraint baseColumnNames="created_by"
                                  baseTableName="m_external_asset_owner_transfer_journal_entry_mapping"
@@ -107,6 +124,23 @@
     </changeSet>
 
     <changeSet author="fineract" id="3" context="postgresql">
+        <createTable tableName="m_external_asset_owner_journal_entry_mapping">
+            <column autoIncrement="true" name="id" type="BIGINT" remarks="Internal ID">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="journal_entry_id" type="bigint" remarks="Journal entry ID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_id" type="bigint" remarks="Owner">
+            </column>
+            <column name="created_by" type="bigint" remarks=""/>
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE" remarks=""/>
+            <column name="last_modified_by" type="bigint" remarks=""/>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE" remarks=""/>
+        </createTable>
+    </changeSet>
+
+    <changeSet author="fineract" id="3" context="oracle">
         <createTable tableName="m_external_asset_owner_journal_entry_mapping">
             <column autoIncrement="true" name="id" type="BIGINT" remarks="Internal ID">
                 <constraints nullable="false" primaryKey="true"/>
