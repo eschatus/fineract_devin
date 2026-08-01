@@ -34,6 +34,12 @@
             <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
         </addColumn>
     </changeSet>
+    <changeSet author="fineract" id="1001-1" context="oracle">
+        <addColumn tableName="m_loan_charge">
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE"/>
+        </addColumn>
+    </changeSet>
     <changeSet id="1001-2" author="fineract">
         <addColumn tableName="m_loan_charge">
             <column name="created_by" type="BIGINT"/>
@@ -66,6 +72,13 @@
                               columnDataType="TIMESTAMP WITH TIME ZONE"/>
         <addNotNullConstraint tableName="m_loan_charge" columnName="last_modified_on_utc"
                               columnDataType="TIMESTAMP WITH TIME ZONE"/>
+    </changeSet>
+    <changeSet id="1001-4" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from m_loan_charge</sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="m_loan_charge" columnName="created_on_utc"/>
+        <addNotNullConstraint tableName="m_loan_charge" columnName="last_modified_on_utc"/>
     </changeSet>
     <changeSet id="1001-5" author="fineract">
         <preConditions onFail="MARK_RAN">

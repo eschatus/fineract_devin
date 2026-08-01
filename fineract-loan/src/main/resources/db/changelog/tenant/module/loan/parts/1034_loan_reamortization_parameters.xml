@@ -62,6 +62,16 @@
             </column>
         </addColumn>
     </changeSet>
+    <changeSet id="2-oracle" author="fineract" context="oracle" objectQuotingStrategy="QUOTE_ALL_OBJECTS">
+        <addColumn tableName="m_loan_reamortization_parameter">
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
     <changeSet author="fineract" id="4">
         <insert tableName="m_code">
             <column name="code_name" value="ReAmortizationReasons"/>

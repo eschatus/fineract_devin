@@ -65,6 +65,16 @@
             </column>
         </addColumn>
     </changeSet>
+    <changeSet id="3" author="fineract" context="oracle">
+        <addColumn tableName="m_loan_delinquency_action">
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
     <changeSet id="4" author="fineract">
         <addForeignKeyConstraint baseColumnNames="loan_id" baseTableName="m_loan_delinquency_action"
                                  constraintName="FK_m_loan_delinquency_action_loan" deferrable="false"

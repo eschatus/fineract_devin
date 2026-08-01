@@ -44,6 +44,15 @@
             WHERE lp.instalment_amount_in_multiples_of IS NOT NULL
         </sql>
     </changeSet>
+    <changeSet author="fineract" id="1029-3-oracle" context="oracle">
+        <sql>
+            UPDATE m_loan ml SET ml.installment_amount_in_multiples_of = (
+                SELECT lp.instalment_amount_in_multiples_of FROM m_product_loan lp WHERE lp.id = ml.product_id
+            ) WHERE EXISTS (
+                SELECT 1 FROM m_product_loan lp WHERE lp.id = ml.product_id AND lp.instalment_amount_in_multiples_of IS NOT NULL
+            )
+        </sql>
+    </changeSet>
     <changeSet author="fineract" id="1029-2" objectQuotingStrategy="QUOTE_ALL_OBJECTS">
         <renameColumn tableName="m_product_loan" oldColumnName="instalment_amount_in_multiples_of" newColumnName="installment_amount_in_multiples_of" columnDataType="DECIMAL(19, 6)"/>
     </changeSet>
