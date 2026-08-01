@@ -28,7 +28,7 @@ import org.springframework.stereotype.Component;
 public class DatabaseAwareMigrationContextProvider {
 
     private static final Map<DatabaseType, String> CONTEXT_MAPPING = Map.of(DatabaseType.MYSQL, "mysql", DatabaseType.POSTGRESQL,
-            "postgresql", DatabaseType.ORACLE, "oracle");
+            "postgresql");
 
     private final DatabaseTypeResolver databaseTypeResolver;
 

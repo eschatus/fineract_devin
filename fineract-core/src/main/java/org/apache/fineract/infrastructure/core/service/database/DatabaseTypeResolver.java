@@ -30,8 +30,7 @@ public class DatabaseTypeResolver implements InitializingBean {
 
     private static final Map<String, DatabaseType> DRIVER_MAPPING = Map.of("org.mariadb.jdbc.Driver", DatabaseType.MYSQL,
             "com.mysql.jdbc.Driver", DatabaseType.MYSQL, "com.mysql.cj.jdbc.Driver", DatabaseType.MYSQL, "org.postgresql.Driver",
-            DatabaseType.POSTGRESQL, "oracle.jdbc.OracleDriver", DatabaseType.ORACLE, "oracle.jdbc.driver.OracleDriver",
-            DatabaseType.ORACLE);
+            DatabaseType.POSTGRESQL);
 
     private static final AtomicReference<DatabaseType> currentDatabaseType = new AtomicReference<>();
     private final HikariConfig hikariConfig;
@@ -64,9 +63,5 @@ public class DatabaseTypeResolver implements InitializingBean {
 
     public boolean isMySQL() {
         return DatabaseType.MYSQL == currentDatabaseType.get();
-    }
-
-    public boolean isOracle() {
-        return DatabaseType.ORACLE == currentDatabaseType.get();
     }
 }

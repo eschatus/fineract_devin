@@ -163,8 +163,7 @@ public enum JdbcJavaType {
 
     @NonNull
     private DialectType getDialectType(@NonNull DatabaseType dialect) {
-        int index = dialect.ordinal();
-        DialectType dialectType = index < dialectTypes.size() ? dialectTypes.get(index) : null;
+        DialectType dialectType = dialectTypes.get(dialect.ordinal());
         if (dialectType == null) {
             throw new PlatformServiceUnavailableException("error.msg.database.dialect.not.allowed",
                     "Dialect " + dialect + " is not supported for " + this);

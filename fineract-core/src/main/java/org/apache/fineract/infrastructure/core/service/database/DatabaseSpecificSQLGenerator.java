@@ -288,13 +288,12 @@ public class DatabaseSpecificSQLGenerator {
                 }
                 yield generatedKey.longValue();
             }
-            case ORACLE -> throw new UnsupportedOperationException("Generated key retrieval is not supported yet on Oracle");
         };
     }
 
     public String incrementDateByOneDay(String dateColumn) {
         return switch (getDialect()) {
-            case POSTGRESQL, ORACLE -> " " + dateColumn + "+1";
+            case POSTGRESQL -> " " + dateColumn + "+1";
             case MYSQL -> " DATE_ADD(" + dateColumn + ", INTERVAL 1 DAY) ";
         };
 
@@ -324,7 +323,7 @@ public class DatabaseSpecificSQLGenerator {
     public String in(String column, List<Long> ids) {
         return switch (getDialect()) {
             case POSTGRESQL -> column + " = ANY (?)";
-            case MYSQL, ORACLE -> {
+            case MYSQL -> {
                 String inSql = String.join(",", Collections.nCopies(ids.size(), "?"));
                 yield column + " IN (" + inSql + ")";
             }
@@ -360,7 +359,7 @@ public class DatabaseSpecificSQLGenerator {
                     throw new RuntimeException(e);
                 }
             }
-            case MYSQL, ORACLE -> ids.toArray();
+            case MYSQL -> ids.toArray();
         };
     }
 }
