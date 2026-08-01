@@ -56,4 +56,21 @@
             <column name="payload" type="text" />
         </createTable>
     </changeSet>
+    <changeSet author="fineract" id="command-00001" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="m_command"/>
+            </not>
+        </preConditions>
+        <createTable tableName="m_command">
+            <column autoIncrement="true" name="id" type="bigint" remarks="Internal ID">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="created_at" type="timestamp with time zone" />
+            <column name="command_id" type="uuid" />
+            <column name="tenant_id" type="varchar(255)" />
+            <column name="username" type="varchar(255)" />
+            <column name="payload" type="text" />
+        </createTable>
+    </changeSet>
 </databaseChangeLog>

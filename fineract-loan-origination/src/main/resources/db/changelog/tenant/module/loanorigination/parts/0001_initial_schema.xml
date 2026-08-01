@@ -269,6 +269,47 @@
         </createTable>
     </changeSet>
 
+    <!-- Create m_loan_originator table - Oracle -->
+    <changeSet id="loan-origination-011" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="m_loan_originator"/>
+            </not>
+        </preConditions>
+        <createTable tableName="m_loan_originator">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="external_id" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="UQ_loan_originator_external_id"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="originator_type_cv_id" type="INT">
+                <constraints nullable="true"/>
+            </column>
+            <column name="channel_type_cv_id" type="INT">
+                <constraints nullable="true"/>
+            </column>
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
     <!-- Add foreign keys for m_loan_originator -->
     <changeSet id="loan-origination-012" author="fineract">
         <preConditions onFail="MARK_RAN">
@@ -340,6 +381,39 @@
 
     <!-- Create m_loan_originator_mapping table - PostgreSQL -->
     <changeSet id="loan-origination-015" author="fineract" context="postgresql">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="m_loan_originator_mapping"/>
+            </not>
+            <tableExists tableName="m_loan"/>
+        </preConditions>
+        <createTable tableName="m_loan_originator_mapping">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="loan_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="originator_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- Create m_loan_originator_mapping table - Oracle -->
+    <changeSet id="loan-origination-015" author="fineract" context="oracle">
         <preConditions onFail="MARK_RAN">
             <not>
                 <tableExists tableName="m_loan_originator_mapping"/>

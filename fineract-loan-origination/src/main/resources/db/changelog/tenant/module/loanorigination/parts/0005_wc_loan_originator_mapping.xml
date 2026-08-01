@@ -88,6 +88,39 @@
         </createTable>
     </changeSet>
 
+    <!-- Create m_wc_loan_originator_mapping table - Oracle -->
+    <changeSet id="wc-loan-origination-002" author="fineract" context="oracle">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="m_wc_loan_originator_mapping"/>
+            </not>
+            <tableExists tableName="m_wc_loan"/>
+        </preConditions>
+        <createTable tableName="m_wc_loan_originator_mapping">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="loan_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="originator_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_on_utc" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
     <!-- Add foreign keys for m_wc_loan_originator_mapping -->
     <changeSet id="wc-loan-origination-003" author="fineract">
         <preConditions onFail="MARK_RAN">

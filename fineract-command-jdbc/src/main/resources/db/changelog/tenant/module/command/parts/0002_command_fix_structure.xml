@@ -39,7 +39,15 @@
             <column name="rejected_at" type="timestamp with time zone" />
         </addColumn>
     </changeSet>
-    <changeSet author="fineract" id="command-00004" context="postgresql,mysql">
+    <changeSet author="fineract" id="command-00003" context="oracle">
+        <addColumn tableName="m_command">
+            <column name="updated_at" type="timestamp with time zone" />
+            <column name="executed_at" type="timestamp with time zone" />
+            <column name="approved_at" type="timestamp with time zone" />
+            <column name="rejected_at" type="timestamp with time zone" />
+        </addColumn>
+    </changeSet>
+    <changeSet author="fineract" id="command-00004" context="postgresql,mysql,oracle">
         <renameColumn tableName="m_command" oldColumnName="username" newColumnName="initiated_by_username" columnDataType="varchar(255)" />
         <renameColumn tableName="m_command" oldColumnName="payload" newColumnName="request" columnDataType="text" />
 
