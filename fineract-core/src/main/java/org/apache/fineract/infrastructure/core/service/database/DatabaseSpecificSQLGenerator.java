@@ -53,7 +53,7 @@ public class DatabaseSpecificSQLGenerator {
     public String escape(String arg) {
         if (databaseTypeResolver.isMySQL()) {
             return format("`%s`", arg);
-        } else if (databaseTypeResolver.isPostgreSQL()) {
+        } else if (databaseTypeResolver.isPostgreSQL() || databaseTypeResolver.isOracle()) {
             return format("\"%s\"", arg);
         }
         return arg;
@@ -69,6 +69,9 @@ public class DatabaseSpecificSQLGenerator {
         } else if (databaseTypeResolver.isPostgreSQL()) {
             // STRING_AGG only works with strings
             return format("STRING_AGG(%s::varchar, ',')", arg);
+        } else if (databaseTypeResolver.isOracle()) {
+            // LISTAGG only works with strings
+            return format("LISTAGG(TO_CHAR(%s), ',')", arg);
         } else {
             throw new IllegalStateException("Database type is not supported for group concat " + databaseTypeResolver.databaseType());
         }
@@ -83,6 +86,8 @@ public class DatabaseSpecificSQLGenerator {
             return format("LIMIT %s,%s", offset, count);
         } else if (databaseTypeResolver.isPostgreSQL()) {
             return format("LIMIT %s OFFSET %s", count, offset);
+        } else if (databaseTypeResolver.isOracle()) {
+            return format("OFFSET %s ROWS FETCH NEXT %s ROWS ONLY", offset, count);
         } else {
             throw new IllegalStateException("Database type is not supported for limit " + databaseTypeResolver.databaseType());
         }
@@ -105,6 +110,12 @@ public class DatabaseSpecificSQLGenerator {
     }
 
     public String countQueryResult(@NonNull String sql) {
+        if (databaseTypeResolver.isOracle()) {
+            // Needs to remove the offset and fetch
+            sql = sql.replaceAll("OFFSET \\d+ ROWS", "").replaceAll("FETCH NEXT \\d+ ROWS ONLY", "").trim();
+            // Oracle does not allow the AS keyword for table aliases
+            return format("SELECT COUNT(*) FROM (%s) temp", sql);
+        }
         // Needs to remove the limit and offset
         sql = sql.replaceAll("LIMIT \\d+", "").replaceAll("OFFSET \\d+", "").trim();
         return format("SELECT COUNT(*) FROM (%s) AS temp", sql);
@@ -114,6 +125,8 @@ public class DatabaseSpecificSQLGenerator {
         if (databaseTypeResolver.isMySQL()) {
             return format("DATE('%s')", DateUtils.getBusinessLocalDate().format(DateUtils.DEFAULT_DATE_FORMATTER));
         } else if (databaseTypeResolver.isPostgreSQL()) {
+            return format("DATE '%s'", DateUtils.getBusinessLocalDate().format(DateUtils.DEFAULT_DATE_FORMATTER));
+        } else if (databaseTypeResolver.isOracle()) {
             return format("DATE '%s'", DateUtils.getBusinessLocalDate().format(DateUtils.DEFAULT_DATE_FORMATTER));
         } else {
             throw new IllegalStateException("Database type is not supported for current date " + databaseTypeResolver.databaseType());
@@ -125,6 +138,8 @@ public class DatabaseSpecificSQLGenerator {
             return format("DATE('%s')", DateUtils.getLocalDateOfTenant().format(DateUtils.DEFAULT_DATE_FORMATTER));
         } else if (databaseTypeResolver.isPostgreSQL()) {
             return format("DATE '%s'", DateUtils.getLocalDateOfTenant().format(DateUtils.DEFAULT_DATE_FORMATTER));
+        } else if (databaseTypeResolver.isOracle()) {
+            return format("DATE '%s'", DateUtils.getLocalDateOfTenant().format(DateUtils.DEFAULT_DATE_FORMATTER));
         } else {
             throw new IllegalStateException("Database type is not supported for current date " + databaseTypeResolver.databaseType());
         }
@@ -134,6 +149,8 @@ public class DatabaseSpecificSQLGenerator {
         if (databaseTypeResolver.isMySQL()) {
             return format("TIMESTAMP('%s')", DateUtils.getLocalDateTimeOfSystem().format(DateUtils.DEFAULT_DATETIME_FORMATTER));
         } else if (databaseTypeResolver.isPostgreSQL()) {
+            return format("TIMESTAMP '%s'", DateUtils.getLocalDateTimeOfSystem().format(DateUtils.DEFAULT_DATETIME_FORMATTER));
+        } else if (databaseTypeResolver.isOracle()) {
             return format("TIMESTAMP '%s'", DateUtils.getLocalDateTimeOfSystem().format(DateUtils.DEFAULT_DATETIME_FORMATTER));
         } else {
             throw new IllegalStateException("Database type is not supported for current date time" + databaseTypeResolver.databaseType());
@@ -145,6 +162,8 @@ public class DatabaseSpecificSQLGenerator {
             return format("DATE_SUB(%s, INTERVAL %s %s)", date, multiplier, unit);
         } else if (databaseTypeResolver.isPostgreSQL()) {
             return format("(%s::TIMESTAMP - %s * INTERVAL '1 %s')", date, multiplier, unit);
+        } else if (databaseTypeResolver.isOracle()) {
+            return format("(%s - %s * INTERVAL '1' %s)", date, multiplier, unit);
         } else {
             throw new IllegalStateException("Database type is not supported for subtracting date " + databaseTypeResolver.databaseType());
         }
@@ -155,6 +174,8 @@ public class DatabaseSpecificSQLGenerator {
             return format("DATEDIFF(%s, %s)", date1, date2);
         } else if (databaseTypeResolver.isPostgreSQL()) {
             return format("EXTRACT(DAY FROM (%s::TIMESTAMP - %s::TIMESTAMP))", date1, date2);
+        } else if (databaseTypeResolver.isOracle()) {
+            return format("(TRUNC(%s) - TRUNC(%s))", date1, date2);
         } else {
             throw new IllegalStateException("Database type is not supported for date diff " + databaseTypeResolver.databaseType());
         }
@@ -165,6 +186,8 @@ public class DatabaseSpecificSQLGenerator {
             return format("CAST(%s AS CHAR) COLLATE utf8mb4_unicode_ci", sql);
         } else if (databaseTypeResolver.isPostgreSQL()) {
             return format("%s::CHAR", sql);
+        } else if (databaseTypeResolver.isOracle()) {
+            return format("CAST(%s AS VARCHAR2(4000))", sql);
         } else {
             throw new IllegalStateException(
                     "Database type is not supported for casting to character " + databaseTypeResolver.databaseType());
@@ -176,6 +199,8 @@ public class DatabaseSpecificSQLGenerator {
             return format("CAST(%s AS SIGNED INTEGER)", sql);
         } else if (databaseTypeResolver.isPostgreSQL()) {
             return format("%s::INTEGER", sql);
+        } else if (databaseTypeResolver.isOracle()) {
+            return format("CAST(%s AS INTEGER)", sql);
         } else {
             throw new IllegalStateException("Database type is not supported for casting to bigint " + databaseTypeResolver.databaseType());
         }
@@ -186,6 +211,8 @@ public class DatabaseSpecificSQLGenerator {
             return "SCHEMA()";
         } else if (databaseTypeResolver.isPostgreSQL()) {
             return "CURRENT_SCHEMA()";
+        } else if (databaseTypeResolver.isOracle()) {
+            return "SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')";
         } else {
             throw new IllegalStateException("Database type is not supported for current schema " + databaseTypeResolver.databaseType());
         }
@@ -196,6 +223,9 @@ public class DatabaseSpecificSQLGenerator {
             return format("%s", sql);
         } else if (databaseTypeResolver.isPostgreSQL()) {
             return format("%s ::json", sql);
+        } else if (databaseTypeResolver.isOracle()) {
+            // JSON is stored as CLOB/VARCHAR2, no cast needed
+            return format("%s", sql);
         } else {
             throw new IllegalStateException("Database type is not supported for casting to json " + databaseTypeResolver.databaseType());
         }
@@ -288,6 +318,14 @@ public class DatabaseSpecificSQLGenerator {
                 }
                 yield generatedKey.longValue();
             }
+            case ORACLE -> {
+                Map<String, Object> keys = keyHolder.getKeys();
+                Object generatedKey = keys.get("id");
+                if (generatedKey == null) {
+                    generatedKey = keys.get("ID");
+                }
+                yield ((Number) generatedKey).longValue();
+            }
         };
     }
 
@@ -295,6 +333,7 @@ public class DatabaseSpecificSQLGenerator {
         return switch (getDialect()) {
             case POSTGRESQL -> " " + dateColumn + "+1";
             case MYSQL -> " DATE_ADD(" + dateColumn + ", INTERVAL 1 DAY) ";
+            case ORACLE -> " " + dateColumn + "+1";
         };
 
     }
@@ -323,7 +362,7 @@ public class DatabaseSpecificSQLGenerator {
     public String in(String column, List<Long> ids) {
         return switch (getDialect()) {
             case POSTGRESQL -> column + " = ANY (?)";
-            case MYSQL -> {
+            case MYSQL, ORACLE -> {
                 String inSql = String.join(",", Collections.nCopies(ids.size(), "?"));
                 yield column + " IN (" + inSql + ")";
             }
@@ -359,7 +398,7 @@ public class DatabaseSpecificSQLGenerator {
                     throw new RuntimeException(e);
                 }
             }
-            case MYSQL -> ids.toArray();
+            case MYSQL, ORACLE -> ids.toArray();
         };
     }
 }
