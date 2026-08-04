@@ -41,7 +41,7 @@ import software.amazon.awssdk.services.sqs.model.SendMessageRequest;
  * {@link ActiveMQNotificationEventPublisher} and is activated by the {@code sqsEnabled} Spring profile.
  */
 @Service
-@Profile("sqsEnabled")
+@Profile("sqsEnabled & !activeMqEnabled")
 @Conditional(EnableFineractEventsCondition.class)
 @Slf4j
 public class SqsFifoNotificationEventPublisher implements NotificationEventPublisher {

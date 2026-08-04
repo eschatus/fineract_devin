@@ -39,7 +39,7 @@ import software.amazon.awssdk.services.sqs.SqsClientBuilder;
  * profile.
  */
 @Configuration
-@Profile("sqsEnabled")
+@Profile("sqsEnabled & !activeMqEnabled")
 @Conditional(EnableFineractEventsCondition.class)
 public class SqsConfiguration {
 
@@ -47,7 +47,7 @@ public class SqsConfiguration {
     @ConditionalOnMissingBean(SqsClient.class)
     public SqsClient sqsClient(@Value("${fineract.notification.sqs.region:}") final String region,
             @Value("${fineract.notification.sqs.endpoint:}") final String endpoint) {
-        final SqsClientBuilder builder = SqsClient.builder().credentialsProvider(DefaultCredentialsProvider.create());
+        final SqsClientBuilder builder = SqsClient.builder().credentialsProvider(DefaultCredentialsProvider.builder().build());
         if (StringUtils.isNotBlank(region)) {
             builder.region(Region.of(region));
         }
