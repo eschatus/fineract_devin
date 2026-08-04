@@ -28,7 +28,7 @@ import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
 @Component
-@Profile("!activeMqEnabled")
+@Profile("!activeMqEnabled & !sqsEnabled")
 @RequiredArgsConstructor
 @Slf4j
 public class SpringNotificationEventListener implements ApplicationListener<NotificationEvent> {
