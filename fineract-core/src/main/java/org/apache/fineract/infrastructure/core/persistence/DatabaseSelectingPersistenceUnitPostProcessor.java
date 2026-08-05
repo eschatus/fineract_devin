@@ -29,7 +29,7 @@ import org.springframework.orm.jpa.persistenceunit.PersistenceUnitPostProcessor;
 public class DatabaseSelectingPersistenceUnitPostProcessor implements PersistenceUnitPostProcessor {
 
     private static final Map<DatabaseType, String> TARGET_DATABASE_MAP = Map.of(DatabaseType.MYSQL, TargetDatabase.MySQL,
-            DatabaseType.POSTGRESQL, TargetDatabase.PostgreSQL);
+            DatabaseType.POSTGRESQL, TargetDatabase.PostgreSQL, DatabaseType.ORACLE, TargetDatabase.Oracle);
 
     private final DatabaseTypeResolver databaseTypeResolver;
 

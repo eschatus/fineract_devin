@@ -82,9 +82,14 @@ public class JournalEntryAggregationJobReader extends JdbcCursorItemReader<Journ
     }
 
     private String buildAggregationQuery() {
-        String aggregateFunction = databaseTypeResolver.isMySQL()
-                ? "GROUP_CONCAT(DISTINCT mlo.external_id ORDER BY mlo.external_id SEPARATOR ', ')"
-                : "STRING_AGG(DISTINCT mlo.external_id, ', ' ORDER BY mlo.external_id)";
+        String aggregateFunction;
+        if (databaseTypeResolver.isMySQL()) {
+            aggregateFunction = "GROUP_CONCAT(DISTINCT mlo.external_id ORDER BY mlo.external_id SEPARATOR ', ')";
+        } else if (databaseTypeResolver.isOracle()) {
+            aggregateFunction = "LISTAGG(DISTINCT mlo.external_id, ', ') WITHIN GROUP (ORDER BY mlo.external_id)";
+        } else {
+            aggregateFunction = "STRING_AGG(DISTINCT mlo.external_id, ', ' ORDER BY mlo.external_id)";
+        }
         return """
                 SELECT
                     je.productId,
