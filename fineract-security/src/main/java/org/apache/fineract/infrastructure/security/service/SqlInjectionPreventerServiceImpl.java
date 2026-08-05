@@ -49,6 +49,8 @@ public class SqlInjectionPreventerServiceImpl implements SqlInjectionPreventerSe
             } catch (SQLException e) {
                 throw new EscapeSqlLiteralException("Failed to escape SQL literal", e);
             }
+        } else if (databaseTypeResolver.isOracle()) {
+            return escapeOracleLiteral(literal);
         } else {
             // For unknown database types, return the input unchanged
             // This maintains backward compatibility while still providing basic protection for known types
@@ -109,6 +111,19 @@ public class SqlInjectionPreventerServiceImpl implements SqlInjectionPreventerSe
         return escaped.toString();
     }
 
+    /**
+     * Escapes a string literal for Oracle. Oracle does not interpret backslash escapes in string literals, so the only
+     * character that has to be escaped is the single quote, by doubling it. Null bytes cannot appear in an Oracle
+     * literal at all and are dropped.
+     *
+     * @param literal
+     *            the string literal to escape
+     * @return the escaped string literal safe for Oracle SQL queries
+     */
+    private String escapeOracleLiteral(String literal) {
+        return literal.replace("'", "''").replace("\0", "");
+    }
+
     @Override
     public String quoteIdentifier(String identifier, Set<String> allowedValues) {
         if (StringUtils.isBlank(identifier)) {
@@ -139,6 +154,9 @@ public class SqlInjectionPreventerServiceImpl implements SqlInjectionPreventerSe
             return "`" + identifier.replace("`", "``") + "`";
         } else if (databaseTypeResolver.isPostgreSQL()) {
             // PostgreSQL uses double quotes for identifier quoting
+            return "\"" + identifier.replace("\"", "\"\"") + "\"";
+        } else if (databaseTypeResolver.isOracle()) {
+            // Oracle uses double quotes for identifier quoting
             return "\"" + identifier.replace("\"", "\"\"") + "\"";
         } else {
             // For unknown database types, return identifier as-is if it passes validation

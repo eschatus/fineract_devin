@@ -20,6 +20,7 @@ package org.apache.fineract.infrastructure.jobs.config;
 
 import static org.springframework.batch.support.DatabaseType.MARIADB;
 import static org.springframework.batch.support.DatabaseType.MYSQL;
+import static org.springframework.batch.support.DatabaseType.ORACLE;
 import static org.springframework.batch.support.DatabaseType.POSTGRES;
 
 import java.util.List;
@@ -29,12 +30,13 @@ import org.springframework.batch.item.database.support.DataFieldMaxValueIncremen
 import org.springframework.batch.support.DatabaseType;
 import org.springframework.jdbc.support.incrementer.DataFieldMaxValueIncrementer;
 import org.springframework.jdbc.support.incrementer.MySQLMaxValueIncrementer;
+import org.springframework.jdbc.support.incrementer.OracleSequenceMaxValueIncrementer;
 import org.springframework.jdbc.support.incrementer.PostgresSequenceMaxValueIncrementer;
 
 @RequiredArgsConstructor
 public class FineractDataFieldMaxValueIncrementerFactory implements DataFieldMaxValueIncrementerFactory {
 
-    private static final List<DatabaseType> SUPPORTED_DATABASE_TYPES = List.of(MARIADB, MYSQL, POSTGRES);
+    private static final List<DatabaseType> SUPPORTED_DATABASE_TYPES = List.of(MARIADB, MYSQL, POSTGRES, ORACLE);
 
     private final DataSource dataSource;
 
@@ -62,6 +64,8 @@ public class FineractDataFieldMaxValueIncrementerFactory implements DataFieldMax
             return mySQLMaxValueIncrementer;
         } else if (databaseType == POSTGRES) {
             return new PostgresSequenceMaxValueIncrementer(dataSource, incrementerName);
+        } else if (databaseType == ORACLE) {
+            return new OracleSequenceMaxValueIncrementer(dataSource, incrementerName);
         }
         throw new IllegalArgumentException("databaseType argument was not on the approved list");
     }

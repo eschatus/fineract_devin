@@ -47,21 +47,30 @@ public class UpdateNpaTasklet implements Tasklet {
         AppUser user = context.getAuthenticatedUserIfPresent();
         final JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSourceServiceFactory.determineDataSourceService().retrieveDataSource());
 
+        // Oracle has no boolean type, the flags are stored as NUMBER(1)
+        final boolean oracle = databaseTypeResolver.isOracle();
+        final String trueLiteral = oracle ? "1" : "true";
+        final String falseLiteral = oracle ? "0" : "false";
+
         final StringBuilder resetNPASqlBuilder = new StringBuilder();
-        resetNPASqlBuilder.append("update m_loan loan ");
         String fromPart = " (SELECT loan2.* FROM m_loan loan2 left join m_loan_arrears_aging laa on laa.loan_id = loan2.id "
                 + "inner join m_product_loan mpl on mpl.id = loan2.product_id and mpl.overdue_days_for_npa is not null "
-                + "WHERE loan2.loan_status_id = 300 and mpl.account_moves_out_of_npa_only_on_arrears_completion = false"
-                + " or (mpl.account_moves_out_of_npa_only_on_arrears_completion = true"
+                + "WHERE loan2.loan_status_id = 300 and mpl.account_moves_out_of_npa_only_on_arrears_completion = " + falseLiteral
+                + " or (mpl.account_moves_out_of_npa_only_on_arrears_completion = " + trueLiteral
                 + " and laa.overdue_since_date_derived is null)) sl";
         String wherePart = " where loan.id = sl.id ";
 
         if (databaseTypeResolver.isMySQL()) {
-            resetNPASqlBuilder.append(", ").append(fromPart).append(" set loan.is_npa = false")
-                    .append(", loan.last_modified_by = ?, loan.last_modified_on_utc = ? ").append(wherePart);
+            resetNPASqlBuilder.append("update m_loan loan ").append(", ").append(fromPart).append(" set loan.is_npa = ")
+                    .append(falseLiteral).append(", loan.last_modified_by = ?, loan.last_modified_on_utc = ? ").append(wherePart);
+        } else if (oracle) {
+            // Oracle does not support UPDATE ... FROM, the driving query becomes a subquery instead
+            resetNPASqlBuilder.append("update m_loan loan set loan.is_npa = ").append(falseLiteral)
+                    .append(", loan.last_modified_by = ?, loan.last_modified_on_utc = ? ").append(" where loan.id in (select sl.id from ")
+                    .append(fromPart).append(")");
         } else {
-            resetNPASqlBuilder.append("set is_npa = false").append(", last_modified_by = ?, last_modified_on_utc = ? ").append(" FROM ")
-                    .append(fromPart).append(wherePart);
+            resetNPASqlBuilder.append("update m_loan loan ").append("set is_npa = ").append(falseLiteral)
+                    .append(", last_modified_by = ?, last_modified_on_utc = ? ").append(" FROM ").append(fromPart).append(wherePart);
         }
         jdbcTemplate.update(resetNPASqlBuilder.toString(), user.getId(), DateUtils.getAuditOffsetDateTime());
 
@@ -71,15 +80,18 @@ public class UpdateNpaTasklet implements Tasklet {
                 + " INNER JOIN m_product_loan mpl on mpl.id = loan.product_id AND mpl.overdue_days_for_npa is not null "
                 + "WHERE loan.loan_status_id = 300 and " + "laa.overdue_since_date_derived < "
                 + sqlGenerator.subDate(sqlGenerator.currentBusinessDate(), "COALESCE(mpl.overdue_days_for_npa, 0)", "day")
-                + " group by loan.id) as sl ";
+                + " group by loan.id)" + (oracle ? " sl " : " as sl ");
         wherePart = " where ml.id=sl.id ";
-        updateSqlBuilder.append("UPDATE m_loan as ml ");
         if (databaseTypeResolver.isMySQL()) {
-            updateSqlBuilder.append(", ").append(fromPart).append(" SET ml.is_npa = true")
+            updateSqlBuilder.append("UPDATE m_loan as ml ").append(", ").append(fromPart).append(" SET ml.is_npa = ").append(trueLiteral)
                     .append(", ml.last_modified_by = ?, ml.last_modified_on_utc = ? ").append(wherePart);
+        } else if (oracle) {
+            updateSqlBuilder.append("UPDATE m_loan ml SET ml.is_npa = ").append(trueLiteral)
+                    .append(", ml.last_modified_by = ?, ml.last_modified_on_utc = ? ").append(" WHERE ml.id IN (SELECT sl.id FROM ")
+                    .append(fromPart).append(")");
         } else {
-            updateSqlBuilder.append(" SET is_npa = true").append(", last_modified_by = ?, last_modified_on_utc = ? ").append(" FROM ")
-                    .append(fromPart).append(wherePart);
+            updateSqlBuilder.append("UPDATE m_loan as ml ").append(" SET is_npa = ").append(trueLiteral)
+                    .append(", last_modified_by = ?, last_modified_on_utc = ? ").append(" FROM ").append(fromPart).append(wherePart);
         }
 
         final int result = jdbcTemplate.update(updateSqlBuilder.toString(), user.getId(), DateUtils.getAuditOffsetDateTime());

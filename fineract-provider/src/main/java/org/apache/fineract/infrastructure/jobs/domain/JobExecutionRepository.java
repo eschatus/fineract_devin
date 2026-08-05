@@ -222,6 +222,39 @@ public class JobExecutionRepository {
                                 "filterParameterValue", parameterValue, "dateParameterName", dateParameterName, "statuses",
                                 List.of(STARTED.name(), STARTING.name()), "jobName", jobName, "completedStatus", COMPLETED.name()),
                         LocalDate.class);
+            } else if (databaseTypeResolver.isOracle()) {
+                return namedParameterJdbcTemplate.queryForObject(
+                        """
+                                SELECT
+                                     J2.parameter_value
+                                FROM
+                                    BATCH_JOB_INSTANCE BJI
+                                        INNER JOIN BATCH_JOB_EXECUTION BJE ON BJI.JOB_INSTANCE_ID = BJE.JOB_INSTANCE_ID
+                                        INNER JOIN BATCH_JOB_EXECUTION_PARAMS BJEP ON BJE.JOB_EXECUTION_ID = BJEP.JOB_EXECUTION_ID
+                                        inner join batch_custom_job_parameters CJP ON TO_NUMBER(BJEP.parameter_value) = CJP.id
+                                        AND BJEP.parameter_name = :jobCustomParamKeyName
+                                        CROSS JOIN JSON_TABLE(CJP.parameter_json, '$[*]' COLUMNS(parameter_name VARCHAR2(100) PATH '$.parameterName', parameter_value VARCHAR2(100) PATH '$.parameterValue')) J
+                                        CROSS JOIN JSON_TABLE(CJP.parameter_json, '$[*]' COLUMNS(parameter_name VARCHAR2(100) PATH '$.parameterName', parameter_value VARCHAR2(100) PATH '$.parameterValue')) J2
+                                WHERE
+                                        J.parameter_name = :filterParameterName
+                                  AND J.parameter_value = :filterParameterValue
+                                  AND J2.parameter_name = :dateParameterName
+                                  AND BJE.STATUS IN (:statuses)
+                                  AND BJI.JOB_NAME = :jobName
+                                  AND BJE.JOB_INSTANCE_ID NOT IN (
+                                    SELECT
+                                        IBJE.JOB_INSTANCE_ID
+                                    FROM
+                                        BATCH_JOB_INSTANCE IBJI
+                                            INNER JOIN BATCH_JOB_EXECUTION IBJE ON IBJI.JOB_INSTANCE_ID = IBJE.JOB_INSTANCE_ID
+                                    WHERE
+                                            IBJE.STATUS = :completedStatus
+                                      AND IBJI.JOB_NAME = :jobName)
+                                """,
+                        Map.of("jobCustomParamKeyName", jobCustomParamKeyName, "filterParameterName", parameterKeyName,
+                                "filterParameterValue", parameterValue, "dateParameterName", dateParameterName, "statuses",
+                                List.of(STARTED.name(), STARTING.name()), "jobName", jobName, "completedStatus", COMPLETED.name()),
+                        LocalDate.class);
             } else {
                 throw new IllegalStateException("Database type is not supported for json query " + databaseTypeResolver.databaseType());
             }
